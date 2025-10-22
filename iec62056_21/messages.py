@@ -40,7 +40,7 @@ class Iec6205621Data:
         return cls.from_representation(bytes_data.decode(constants.ENCODING))
 
 
-class DataSet(Iec6205621Data):
+class DataSet():
 
     """
     The data set is the smallest component of a response.
