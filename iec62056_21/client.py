@@ -287,7 +287,7 @@ class Iec6205621Client:
             out = b"\x00"
             self.transport.send(out)
             self.rest(0.2)
-            duration = time.time() - start_time
+            duration = start_time - time.time()
         logger.info("Startup Sequence finished")
 
         self.rest(1.5)
