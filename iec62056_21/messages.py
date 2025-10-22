@@ -29,7 +29,50 @@ class Iec6205621Data:
 
     @classmethod
     def from_representation(cls, string_data):
-        raise NotImplementedError("Needs to be implemented in subclass")
+        """TODO: Implement this function"""
+        # Import constants to access control characters
+        from iec62056_21 import constants
+    
+        # Check for RequestMessage: starts with START_CHAR + REQUEST_CHAR
+        if string_data.startswith(constants.START_CHAR + constants.REQUEST_CHAR):
+            return RequestMessage.from_representation(string_data)
+    
+        # Check for IdentificationMessage: starts with START_CHAR and contains backslash
+        elif string_data.startswith(constants.START_CHAR) and '\\' in string_data:
+            return IdentificationMessage.from_representation(string_data)
+    
+        # Check for AckOptionSelectMessage: starts with ACK
+        elif string_data.startswith(constants.ACK):
+            return AckOptionSelectMessage.from_representation(string_data)
+    
+        # Check for CommandMessage: starts with SOH
+        elif string_data.startswith(constants.SOH):
+            return CommandMessage.from_representation(string_data)
+    
+        # Check for ReadoutDataMessage: starts with STX and ends with ETX after line end
+        elif (string_data.startswith(constants.STX) and 
+              constants.LINE_END + constants.ETX in string_data):
+            return ReadoutDataMessage.from_representation(string_data)
+    
+        # Check for AnswerDataMessage: starts with STX and ends with ETX
+        elif (string_data.startswith(constants.STX) and 
+              string_data.endswith(constants.ETX + utils.calculate_bcc(string_data[:-1]))):
+            return AnswerDataMessage.from_representation(string_data)
+    
+        # Check for DataBlock: contains line separators (newlines)
+        elif '\n' in string_data or '\r' in string_data:
+            return DataBlock.from_representation(string_data)
+    
+        # Check for DataLine: contains multiple closing parentheses (multiple datasets)
+        elif string_data.count(')') > 1:
+            return DataLine.from_representation(string_data)
+    
+        # Default to DataSet: simplest case with parentheses
+        elif '(' in string_data and ')' in string_data:
+            return DataSet.from_representation(string_data)
+    
+        else:
+            raise Iec6205621ParseError(f"Unable to determine message type for: {string_data}")
 
     @classmethod
     def from_bytes(cls, bytes_data):
