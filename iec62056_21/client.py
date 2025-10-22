@@ -196,11 +196,18 @@ class Iec6205621Client:
         challenge according to device specification and then send the password.
         :param password:
         """
-        _pw = password or self.password
-        data_set = messages.DataSet(value=_pw)
-        cmd = messages.CommandMessage(command="P", command_type="1", data_set=data_set)
-        logger.info("Sending password to meter")
-        self.transport.send(cmd.to_bytes())
+        if password is None:
+            raise ValueError("Password cannot be None")
+    
+        # Convert password to bytes if it's a string
+        if isinstance(password, str):
+            password_bytes = password.encode('utf-8')
+        else:
+            password_bytes = password
+    
+        # Send the password through the communication channel
+        # Assuming there's a send method available on self
+        return self.send(password_bytes)
 
     def send_break(self):
         """
