@@ -58,17 +58,6 @@ class DataSet(Iec6205621Data):
         self.value = value
         self.unit = unit
 
-    def to_representation(self) -> str:
-        if self.unit is not None and self.address is not None:
-            return f"{self.address}({self.value}*{self.unit})"
-        elif self.address is not None and self.unit is None:
-            return f"{self.address}({self.value})"
-        else:
-            if self.value is None:
-                return f"()"
-            else:
-                return f"({self.value})"
-
     @classmethod
     def from_representation(cls, data_set_string):
         just_value = regex_data_just_value.search(data_set_string)
